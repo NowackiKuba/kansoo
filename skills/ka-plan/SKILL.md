@@ -60,7 +60,7 @@ A heading or list item marked `[human]` is implemented by the user; `ka-build` s
 
 - **Approach:** how, in 2–4 sentences. No why: that lives in the brief.
 - **Shape:** the code-level decisions build would otherwise have to make: new modules/files and where they live, key types and signatures, which existing pattern each part follows, and the order of work.
-- **Existing code touched:** only existing files that are modified or deleted (callers, shared modules, migrations, config). New files belong in Shape. Docs are never listed: `ka-build` does not touch them, and `ka-review` reports the ones the change made stale.
+- **Existing code touched:** only existing files that are modified or deleted (callers, shared modules, migrations, config). New files belong in Shape. Docs are never listed: `ka-build` does not touch them, and `ka-review` reports the ones the change made stale. Exception: for a docs-only ticket, add `**Docs-only:** yes` under the plan's `**Brief:**` line and list the docs to edit, in order, in Shape.
 - **Tests:** one line per acceptance criterion and per edge case in the ticket's `## Covers`, so nothing decided in the grill goes untested.
 - **New findings:** only what reading the code revealed that the grill and ticket did not decide: an unhandled case, a conflict with the architecture, or **code that contradicts a grill decision** (the grill may be out of date). Each is a question for the user, never a silent choice. Omit the section if empty.
 

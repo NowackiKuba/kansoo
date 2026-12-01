@@ -22,6 +22,7 @@ Use the mode recorded in the summary. If none is recorded, ask once: "think or s
 - One ticket = one reviewable PR. If a ticket would touch many unrelated areas, split it.
 - Prefer vertical slices (a thin working feature end to end) over horizontal layers ("all entities", then "all endpoints"), unless a shared foundation must land first.
 - Put foundations (migrations, shared types) in their own early ticket.
+- Never cut a ticket for docs a code ticket makes stale: those go in the brief's `## Docs to update`, and `ka-review` applies them. Cut a docs-only ticket only for docs that are wrong independent of any ticket's diff (drift already in the code, ADR corrections), and mark it `docs-only` in its title.
 - Every ticket must have acceptance criteria that can be checked by a test or a clear manual step.
 - Size: S (under half a day), M (about a day), L (more). Split every L.
 - **Covers** points to the grill decisions and edge cases this ticket implements, by name. Never restate or paraphrase them: the brief stays the single source, and `ka-plan` reads it directly.
