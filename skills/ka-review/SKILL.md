@@ -32,7 +32,14 @@ If `.ka/reviews/NNN.md` for this change has an `## Applied` section, `ka-build` 
 
 A small pass over the fixes only. The full review already covered the rest of the diff.
 
-- **Size.** Count the lines changed in the files listed under `## Applied`. Over 100 lines: say so in one line, delete the review file and do a full review (steps 2–8). Otherwise size S: review yourself, no subagents, no user-first step, no sensitive-area escalation.
+- **Re-review or full review.** The question is whether the fixes could cause a bug the first review had no chance to see. Line count does not matter. Run a full review if any of these is true (say which one in one line, delete the review file, then do steps 2–8):
+  - **New ground.** A fix changes behaviour in code that no finding pointed at. Moves, extractions and renames that keep the same behaviour do not count; check the move changes nothing (same value, every call site updated, no import cycle).
+  - **Changed contract.** A fix breaks or changes the meaning of a contract for existing consumers: it removes or renames a field, changes a type or nullability, adds a required input, makes a value mean something different, throws a new error that callers do not handle, or changes existing data in a migration. Additive changes do not count (a new optional field, or a new endpoint, enum member or column with a default); check the new piece is filled in, tested, and documented if docs cover it.
+  - **New sensitive area.** A fix makes a change that could break or weaken a "Sensitive areas" entry from `~/kansoo/README.md` the original diff did not touch: different auth or permission behaviour, newly exposed PII, a breaking contract change, a new migration step. The first review was sized without that area, so no security or data reviewer saw it. A pure move, or an additive contract change with no sensitive data, does not count.
+  - **New moving parts.** A fix adds concurrency or async ordering, shared or persisted state, an external call, a dependency, or a new code path that runs where the old code did not (a new route, handler, job or listener).
+  - **Different approach.** A fix replaces the reviewed design instead of correcting it, for example a rewritten function or a different algorithm or data flow.
+
+  Otherwise re-review at size S: review yourself, no subagents, no user-first step, no sensitive-area escalation.
 - **Each finding.** Check it is fixed and cite the line that shows it. An unfixed finding is reported again, unchanged.
 - **New problems.** Look only at the hunks in the `## Applied` files, plus their direct callers when a signature or behaviour changed.
 - **Docs.** Check only the docs covering those files.
