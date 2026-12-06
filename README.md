@@ -53,7 +53,7 @@ flowchart LR
 
 **Bug:** `ka-debug` → `ka-review` → `ka-commit` → `ka-pr` → `ka-notes`, then `ka-docs postmortem` if the bug reached users
 
-`ka-review` also checks which docs the change made stale and offers to fix them, in both flows. Code findings go back to `ka-build` (it reads the review saved in `.ka/reviews/`), then `ka-review` runs again as a small re-review of just the fixes.
+`ka-review` also checks which docs the change made stale and offers to fix them, in both flows. Code findings go back to `ka-build` (it reads the review saved in `.ka/reviews/`), then `ka-review` runs again as a re-review: it checks the fixes worked and opens new findings only for blockers or majors the fixes caused; everything else is listed as follow-ups.
 
 | Skill | Does |
 |---|---|

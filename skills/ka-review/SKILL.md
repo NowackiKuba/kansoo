@@ -30,24 +30,22 @@ If `.ka/reviews/NNN.md` for this change has an `## Applied` section, `ka-build` 
 
 ## Re-review
 
-A small pass over the fixes only. The full review already covered the rest of the diff.
+A re-review verifies the fixes. It does not hunt for new problems: the full review already covered the diff, and a fresh hunt over every round of fix code never converges. Never delete the review file to restart with a full review.
 
-- **Re-review or full review.** The question is whether the fixes could cause a bug the first review had no chance to see. Line count does not matter. Run a full review if any of these is true (say which one in one line, delete the review file, then do steps 2–8):
-  - **New ground.** A fix changes behaviour in code that no finding pointed at. Moves, extractions and renames that keep the same behaviour do not count; check the move changes nothing (same value, every call site updated, no import cycle).
-  - **Changed contract.** A fix breaks or changes the meaning of a contract for existing consumers: it removes or renames a field, changes a type or nullability, adds a required input, makes a value mean something different, throws a new error that callers do not handle, or changes existing data in a migration. Additive changes do not count (a new optional field, or a new endpoint, enum member or column with a default); check the new piece is filled in, tested, and documented if docs cover it.
-  - **New sensitive area.** A fix makes a change that could break or weaken a "Sensitive areas" entry from `~/kansoo/README.md` the original diff did not touch: different auth or permission behaviour, newly exposed PII, a breaking contract change, a new migration step. The first review was sized without that area, so no security or data reviewer saw it. A pure move, or an additive contract change with no sensitive data, does not count.
-  - **New moving parts.** A fix adds concurrency or async ordering, shared or persisted state, an external call, a dependency, or a new code path that runs where the old code did not (a new route, handler, job or listener).
-  - **Different approach.** A fix replaces the reviewed design instead of correcting it, for example a rewritten function or a different algorithm or data flow.
-
-  Otherwise re-review at size S: review yourself, no subagents, no user-first step, no sensitive-area escalation.
 - **Each finding.** Check it is fixed and cite the line that shows it. An unfixed finding is reported again, unchanged.
-- **New problems.** Look only at the hunks in the `## Applied` files, plus their direct callers when a signature or behaviour changed.
+- **Regressions only.** Look at the hunks listed in `## Applied`, plus their direct callers when a signature or behaviour changed. A new finding is opened only if it is a **blocker or major caused by a fix**, with a concrete failure scenario that runs through a fix hunk (the step 5 evidence rules apply). Everything else, including minors, nits and problems in code the fixes did not cause, goes to `Follow-ups`: printed in the output, never saved to the review file, so `ka-build` never acts on it.
+- **Who reviews.** Review yourself, no subagents, no user-first step. If a fix hits one of these triggers, also spawn the reviewers it names (step 5 instruction, plus the regression-only rule above), on the fix hunks only; say which trigger in one line:
+  - **New ground** (correctness). A fix changes behaviour in code that no finding pointed at. Moves, extractions and renames that keep the same behaviour do not count; check the move changes nothing (same value, every call site updated, no import cycle).
+  - **Changed contract** (correctness, design; data & tests if it changes existing data). A fix breaks or changes the meaning of a contract for existing consumers: it removes or renames a field, changes a type or nullability, adds a required input, makes a value mean something different, throws a new error that callers do not handle, or changes existing data in a migration. Additive changes do not count (a new optional field, or a new endpoint, enum member or column with a default); check the new piece is filled in, tested, and documented if docs cover it.
+  - **New sensitive area** (security; data & tests for PII or migrations). A fix makes a change that could break or weaken a "Sensitive areas" entry from `~/kansoo/README.md` the original diff did not touch: different auth or permission behaviour, newly exposed PII, a breaking contract change, a new migration step. A pure move, or an additive contract change with no sensitive data, does not count.
+  - **New moving parts** (correctness). A fix adds concurrency or async ordering, shared or persisted state, an external call, a dependency, or a new code path that runs where the old code did not (a new route, handler, job or listener).
+  - **Different approach** (correctness, design). A fix replaces the reviewed design instead of correcting it, for example a rewritten function or a different algorithm or data flow.
 - **Docs.** Check only the docs covering those files.
-- **Checks.** Run tests, typecheck and lint, as in a full review.
+- **Checks.** Run tests, typecheck and lint, as in a full review. A red check caused by the fixes is a blocker.
 
-Output in the step 8 format, with a `Fixed` section first listing each finding number and its evidence line. Then:
+Output in the step 8 format, with a `Fixed` section first listing each finding number and its evidence line, and a `Follow-ups` section last (`- file:line — what — why`, no numbers). Then:
 
-- No open findings: delete the review file, ask the docs question if any, and end with `Next step: ka-commit.`
+- No open findings: delete the review file, ask the docs question if any, and end with `Next step: ka-commit.` Follow-ups do not block this.
 - Otherwise: the step 8 closing questions; the rewritten review file holds only the kept open findings, without `## Applied`.
 
 ## 2. Gather context
@@ -192,4 +190,4 @@ Code: never apply code findings here. Save the kept ones to `.ka/reviews/NNN.md`
 
 `{"step":"review","ticket":"NNN","date":"<ISO date>","mode":"think|ship","blockers":<count>,"major":<count>,"minor":<count>,"nit":<count>,"user_found":<count>,"user_missed":<count>}`
 
-In ship mode, omit `user_found` and `user_missed`. A re-review logs `"step":"re-review"` with the same counts (open findings only, no `user_*`), so `ka-stats` keeps it out of the review averages.
+In ship mode, omit `user_found` and `user_missed`. A re-review logs `"step":"re-review"` with the same counts (open findings only, no `user_*`) plus `"follow_ups":<count>`, so `ka-stats` keeps it out of the review averages.
