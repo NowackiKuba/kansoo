@@ -21,6 +21,7 @@ A PR description lets the reviewer understand the change before reading the code
 4. Do not describe what the diff already shows line by line. Do not claim tests or checks that were not run.
 5. Accept the ADRs this change implements: an ADR in `docs/adr/` with `**Status:** Proposed` that the brief, plan or diff names. Set it to `**Status:** Accepted`, commit that alone as `docs(adr): accept NNNN <title>`, and list it in the description. Skip an ADR the review flagged as no longer matching the code; mention it under Risks instead.
 6. Open the PR without waiting for confirmation: push the branch if it is not pushed yet, write the description to a temp file and run `gh pr create --base <default branch> --title "<conventional title>" --body-file <file>`. If the work has a ticket, end the title with its number in parentheses: a tracker ticket (e.g. Linear or Jira) as `feat(auth): add login (ABC-123)`, or a local `tickets/NNN-slug.md` from `ka-split` as `feat(auth): add login (007)`. No ticket, no number. If a PR for the branch already exists, update it with `gh pr edit --title "<title>" --body-file <file>` instead. Report the PR URL.
+7. If the work has a local ticket, run `ka-status NNN done`.
 
 Next step: `ka-notes`.
 

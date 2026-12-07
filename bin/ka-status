@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# List local tickets with their status, or set one ticket's status.
+# Tickets are read from the main checkout, so every worktree sees and writes the same files.
+set -euo pipefail
+
+statuses="todo planning planned building reviewing reviewed done"
+usage() { echo "usage: ka-status [NNN <$(echo $statuses | tr ' ' '|')>]" >&2; exit 2; }
+
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "ka-status: not a git repo" >&2; exit 1; }
+dir="$(dirname "$common")/tickets"
+[ -d "$dir" ] || { echo "ka-status: no tickets in $dir" >&2; exit 1; }
+
+# A ticket without a Status line is todo.
+status_of() { sed -n 's/^\*\*Status:\*\* *//p' "$1" | head -n1 | grep . || echo todo; }
+
+if [ $# -eq 2 ]; then
+  n=$1 status=$2
+  case " $statuses " in *" $status "*) ;; *) usage ;; esac
+  files=("$dir/$n"-*.md)
+  [ -e "${files[0]}" ] || { echo "ka-status: no ticket $n in $dir" >&2; exit 1; }
+  [ ${#files[@]} -eq 1 ] || { echo "ka-status: several tickets match $n" >&2; exit 1; }
+  f=${files[0]}
+  grep -q '^\*\*Depends on:\*\*' "$f" \
+    || { echo "ka-status: $f has no **Depends on:** line to put the status under" >&2; exit 1; }
+  tmp=$(mktemp "$dir/.ka-status.XXXXXX")
+  awk -v s="$status" '
+    /^\*\*Status:\*\*/ { next }
+    { print }
+    /^\*\*Depends on:\*\*/ { print "**Status:** " s }
+  ' "$f" >"$tmp"
+  mv "$tmp" "$f"
+  echo "$(basename "$f"): $status"
+  exit 0
+fi
+[ $# -eq 0 ] || usage
+
+for f in "$dir"/[0-9]*-*.md; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" | cut -d- -f1)
+  status=$(status_of "$f")
+  title=$(head -n1 "$f" | sed 's/^# *[0-9]*: *//')
+  deps=$(sed -n 's/^\*\*Depends on:\*\* *//p' "$f" | head -n1)
+  ready=""
+  if [ "$status" = todo ]; then
+    ready="  <- ready"
+    for d in $(echo "$deps" | tr ',' ' '); do
+      [ "$d" = none ] && continue
+      dep=("$dir/$d"-*.md)
+      if [ ! -e "${dep[0]}" ] || [ "$(status_of "${dep[0]}")" != done ]; then ready=""; fi
+    done
+  fi
+  printf '%s  %-9s  %s  (deps: %s)%s\n' "$n" "$status" "$title" "${deps:-none}" "$ready"
+done

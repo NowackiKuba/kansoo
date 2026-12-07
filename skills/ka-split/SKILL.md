@@ -39,6 +39,7 @@ Number tickets after the highest existing number in `tickets/`. File: `tickets/N
 **Mode:** think | ship
 **Size:** S | M
 **Depends on:** NNN, NNN | none
+**Status:** todo
 
 ## Goal
 
@@ -62,4 +63,6 @@ Number tickets after the highest existing number in `tickets/`. File: `tickets/N
 
 Show the list (number, title, size, dependencies) and ask for confirmation before writing the files.
 
-Next step: `ka-plan` on the first ticket with no open dependencies.
+The skills keep `**Status:**` up to date through `ka-status`; never edit it by hand.
+
+Next step: `ka-plan` on a ticket `ka-status` marks `<- ready`.
