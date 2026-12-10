@@ -59,8 +59,8 @@ flowchart LR
 |---|---|
 | `ka-design` | Grills the visual design system, writes `docs/DESIGN.md` and design tokens |
 | `ka-grill` | Reads docs and code, asks questions until the feature is unambiguous, writes a brief, flags whether an ADR is needed |
-| `ka-split` | Turns a brief into local tickets in `tickets/` |
-| `ka-plan` | Turns a ticket into a plan and stops for approval |
+| `ka-split` | Turns a brief into local tickets in `tickets/`, each with a status |
+| `ka-plan` | Claims a ready ticket, turns it into a plan and stops for approval |
 | `ka-build` | Implements the approved plan, or a review's code findings, with a test/typecheck/lint loop |
 | `ka-debug` | Reproduces a bug with a failing test, then fixes it |
 | `ka-review` | Reviews the diff against the ticket, plan and conventions, plus docs findings for docs the change made stale |
@@ -115,6 +115,28 @@ The single definition. `ka-review` uses it to pick review size L; `ka-grill`, `k
 ## Manual verification
 
 `ka-split` adds an optional `## How to verify` section to tickets with user-facing behaviour: manual steps to check the change in the UI or API. Before running reviewers, `ka-review` asks whether you did them, and lists them if not. This can later be automated with agent-browser.
+
+## Ticket status
+
+Every ticket has a `**Status:**` line that the skills update as the ticket moves through the flow, so parallel sessions (one worktree per ticket, or several sessions in one checkout) never lose track of which tickets are taken and which are done.
+
+| Status | Set by |
+|---|---|
+| `todo` | `ka-split` |
+| `planning` → `planned` | `ka-plan`, on start and on approval |
+| `building` | `ka-build`, and `ka-review` when it saves code findings |
+| `reviewing` → `reviewed` | `ka-review`, on start and when no findings are left |
+| `done` | `ka-pr`, once the PR is open |
+
+Run `ka-status` to see every ticket and which ones are ready to start (`todo`, every dependency `done`). It reads `tickets/` in the main checkout, so it shows the same view from any worktree. `ka-plan` picks a ready ticket when you name none, and warns before planning a ticket another session already claimed.
+
+```
+$ ka-status
+001  done       Add schema  (deps: none)
+002  building   Add API  (deps: 001)
+003  todo       Add UI  (deps: 001, 002)
+004  todo       Add export  (deps: 001)  <- ready
+```
 
 ## Files the workflow uses
 
