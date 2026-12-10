@@ -31,3 +31,4 @@ lint:      <e.g. pnpm lint>
 This project uses Kansoo.
 Feature: ka-grill → [ka-docs rfc|adr] → ka-split → ka-plan → ka-build → ka-review → ka-commit → ka-pr → ka-notes
 Bug: ka-debug → ka-review → ka-commit → ka-pr → ka-notes → [ka-docs postmortem]
+Ticket status: `ka-status` lists tickets and which are ready; the skills update it.

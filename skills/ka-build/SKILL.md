@@ -17,7 +17,8 @@ The user produces the first version of every decision (scope, plan, hypothesis, 
 
 1. Read the approved plan in `.ka/plans/NNN-*.md` (given a `ka-review` report instead, follow Review fixes below). If there is no approved plan, stop and suggest `ka-plan`. Use the mode recorded in the plan; if none is recorded, ask once: "think or ship?"
 2. Read the ticket, the brief named in the plan's `**Brief:**` line (the plan refers to its decisions without restating them), `CLAUDE.md`, and the architecture and conventions docs.
-3. Find the test, typecheck and lint commands in `CLAUDE.md`. If they are missing, read `package.json` (or equivalent) and ask the user to confirm them. Run every check through `ka-run <test|typecheck|lint> -- <command>` (e.g. `ka-run test -- pnpm test`): it prints `ok (<kind>)` on success and only the useful part of the output on failure.
+3. If the work has a ticket, run `ka-status NNN building`.
+4. Find the test, typecheck and lint commands in `CLAUDE.md`. If they are missing, read `package.json` (or equivalent) and ask the user to confirm them. Run every check through `ka-run <test|typecheck|lint> -- <command>` (e.g. `ka-run test -- pnpm test`): it prints `ok (<kind>)` on success and only the useful part of the output on failure.
 
 ## Implement
 
@@ -34,7 +35,7 @@ The user produces the first version of every decision (scope, plan, hypothesis, 
 When given a `ka-review` file (`.ka/reviews/NNN.md`) instead of a plan:
 
 - If the file already has an `## Applied` section, stop and suggest `ka-review`: those fixes are waiting for re-review.
-- Read it, then the plan, brief and ticket it reviewed (if they exist), and do step 3 of Before coding. Use the mode recorded in the plan; if none, ask once.
+- Read it, then the plan, brief and ticket it reviewed (if they exist), and do steps 3 and 4 of Before coding. Use the mode recorded in the plan; if none, ask once.
 - Fix every finding in the file, in order, nits included. The user already chose them in review: do not ask which to apply and do not fix anything not in the file.
 - Each finding's `file:line`, what to change and evidence are the spec. When a finding allows more than one real fix: **think mode** ask the user which; **ship mode** pick one and name it in the report.
 - If a fix needs a design change the plan does not cover, treat it as a wrong plan (see below).

@@ -14,6 +14,15 @@ The plan covers only **how** to build the ticket. The **what** and **why** (goal
 ## Input
 
 - The ticket in `tickets/NNN-*.md`, or the task the user described.
+
+## Ticket status
+
+Tickets may be worked on in parallel sessions, so claim one before planning it. Run `ka-status` (it lists every ticket with its status, from any worktree):
+
+- No ticket named: pick the first one marked `<- ready` and say which.
+- The named ticket is past `todo`, or one of its dependencies is not `done`: another session may own it. Say so and wait for the user to confirm before going on.
+
+Then run `ka-status NNN planning`. On approval, run `ka-status NNN planned`. Skip this section for a task without a ticket.
 - The brief in `.ka/briefs/<slug>.md`, where `<slug>` is the ticket's `**Feature:**`. The ticket's `## Covers` names which of its decisions and edge cases this ticket implements. If there is none (e.g. a task without a grill), the ticket is the only source of decisions; list anything it leaves undecided under New findings.
 
 ## Core principle (think mode)

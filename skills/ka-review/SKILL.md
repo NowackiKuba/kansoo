@@ -26,6 +26,8 @@ Use the target from `$ARGUMENTS` or the user's message:
 
 If the diff is empty, say so in one line and stop.
 
+If the change has a ticket in `tickets/`, run `ka-status NNN reviewing`. When the review ends, run `ka-status NNN building` if a review file with open findings was saved, otherwise `ka-status NNN reviewed`.
+
 If `.ka/reviews/NNN.md` for this change has an `## Applied` section, `ka-build` has fixed an earlier review: do a re-review (below) instead of steps 2–7.
 
 ## Re-review

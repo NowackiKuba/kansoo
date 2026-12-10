@@ -59,8 +59,8 @@ flowchart LR
 |---|---|
 | `ka-design` | Grills the visual design system, writes `docs/DESIGN.md` and design tokens |
 | `ka-grill` | Reads docs and code, asks questions until the feature is unambiguous, writes a brief, flags whether an ADR is needed |
-| `ka-split` | Turns a brief into local tickets in `tickets/` |
-| `ka-plan` | Turns a ticket into a plan and stops for approval |
+| `ka-split` | Turns a brief into local tickets in `tickets/`, each with a status |
+| `ka-plan` | Claims a ready ticket, turns it into a plan and stops for approval |
 | `ka-build` | Implements the approved plan, or a review's code findings, with a test/typecheck/lint loop |
 | `ka-debug` | Reproduces a bug with a failing test, then fixes it |
 | `ka-review` | Reviews the diff against the ticket, plan and conventions, plus docs findings for docs the change made stale |
@@ -116,6 +116,28 @@ The single definition. `ka-review` uses it to pick review size L; `ka-grill`, `k
 
 `ka-split` adds an optional `## How to verify` section to tickets with user-facing behaviour: manual steps to check the change in the UI or API. Before running reviewers, `ka-review` asks whether you did them, and lists them if not. This can later be automated with agent-browser.
 
+## Ticket status
+
+Every ticket has a `**Status:**` line that the skills update as the ticket moves through the flow, so parallel sessions (one worktree per ticket, or several sessions in one checkout) never lose track of which tickets are taken and which are done.
+
+| Status | Set by |
+|---|---|
+| `todo` | `ka-split` |
+| `planning` → `planned` | `ka-plan`, on start and on approval |
+| `building` | `ka-build`, and `ka-review` when it saves code findings |
+| `reviewing` → `reviewed` | `ka-review`, on start and when no findings are left |
+| `done` | `ka-pr`, once the PR is open |
+
+Run `ka-status` to see every ticket and which ones are ready to start (`todo`, every dependency `done`). It reads `tickets/` in the main checkout, so it shows the same view from any worktree. `ka-plan` picks a ready ticket when you name none, and warns before planning a ticket another session already claimed.
+
+```
+$ ka-status
+001  done       Add schema  (deps: none)
+002  building   Add API  (deps: 001)
+003  todo       Add UI  (deps: 001, 002)
+004  todo       Add export  (deps: 001)  <- ready
+```
+
 ## Files the workflow uses
 
 <details>
@@ -123,7 +145,7 @@ The single definition. `ka-review` uses it to pick review size L; `ka-grill`, `k
 
 ```
 CLAUDE.md                 # project map: docs, commands (see templates/CLAUDE.md)
-tickets/NNN-slug.md       # local tickets (ka-split)
+tickets/NNN-slug.md       # local tickets (ka-split), with a Status line (ka-status)
 .ka/briefs/<slug>.md      # briefs (ka-grill)
 .ka/plans/NNN-slug.md     # approved plans (ka-plan)
 .ka/reviews/NNN.md        # code findings you kept in review; ka-build marks them applied, re-review deletes the file
@@ -154,12 +176,13 @@ ln -sfn ~/kansoo/bin/* ~/.local/bin/
 Then add the sections from `templates/CLAUDE.md` to your project's `CLAUDE.md`, and run `ka-init` in the project root.
 
 <details>
-<summary><b>Scripts</b>: ka-init, ka-run, ka-stats</summary>
+<summary><b>Scripts</b>: ka-init, ka-run, ka-status, ka-stats</summary>
 
 | Script | Does |
 |---|---|
 | `ka-init [--commit-plans]` | Adds `tickets/` and `.ka/` to `.git/info/exclude` (local, never committed), so workflow files stay out of team repos. `--commit-plans` keeps `.ka/plans/` committable, for your own repos where you want plan history. |
 | `ka-run <test\|typecheck\|lint> -- <command...>` | Runs a check with compact output: `ok (<kind>)` on success; on failure the last 40 lines (test) or the first 20 error lines plus an error count (typecheck, lint). Exits with the command's exit code. The skills run every check through it. |
+| `ka-status [NNN <status>]` | Lists local tickets with their status and marks the ones ready to start (`todo`, every dependency `done`); with arguments, sets one ticket's status. Reads `tickets/` in the main checkout, so parallel worktrees share one view. The skills set the status: `ka-plan` `planning`/`planned`, `ka-build` `building`, `ka-review` `reviewing`/`reviewed` (back to `building` on findings), `ka-pr` `done`. |
 | `ka-stats [weeks=4]` | Weekly summary of `.ka/metrics.jsonl` in the current project, answering the three questions below. Needs `jq`. |
 
 </details>
