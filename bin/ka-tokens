@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Token use per Kansoo step, read from Claude Code session transcripts (all projects and worktrees).
+set -euo pipefail
+
+days=${1:-30}
+[[ $days =~ ^[1-9][0-9]*$ ]] || { echo "usage: ka-tokens [days=30]" >&2; exit 2; }
+command -v jq >/dev/null || { echo "ka-tokens: needs jq" >&2; exit 1; }
+root=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects
+[ -d "$root" ] || { echo "ka-tokens: no $root" >&2; exit 1; }
+
+# One row per session: the first ka- step it ran, its usage, and its subagents' usage.
+find "$root" -maxdepth 2 -name '*.jsonl' -mtime "-$days" -print0 |
+  xargs -0 grep -l 'command-name>/ka-' 2>/dev/null |
+  while IFS= read -r session; do
+    step=$(grep -o 'command-name>/ka-[a-z]*' "$session" | head -n1 | cut -d/ -f2)
+    subs=()
+    [ -d "${session%.jsonl}/subagents" ] && while IFS= read -r f; do subs+=("$f"); done \
+      < <(find "${session%.jsonl}/subagents" -name '*.jsonl')
+    # A message is logged once per content block, so count each message id once.
+    jq -cn --arg step "$step" --argjson nsub "${#subs[@]}" '
+      def usage: [inputs | select(.type == "assistant" and .message.usage) | .message]
+        | unique_by(.id) | map(.usage);
+      def fresh: (.input_tokens // 0) + (.cache_creation_input_tokens // 0);
+      usage as $u
+      | {step: $step, subagents: $nsub,
+         first: ($u[0] // {} | fresh + (.cache_read_input_tokens // 0)),
+         fresh: ($u | map(fresh) | add // 0),
+         cached: ($u | map(.cache_read_input_tokens // 0) | add // 0),
+         out: ($u | map(.output_tokens // 0) | add // 0)}' "$session"
+    if [ "${#subs[@]}" -gt 0 ]; then
+      jq -cn --arg step "$step" '
+        [inputs | select(.type == "assistant" and .message.usage) | .message] | unique_by(.id) | map(.usage)
+        | {step: $step, sub: true,
+           fresh: (map((.input_tokens // 0) + (.cache_creation_input_tokens // 0)) | add // 0),
+           cached: (map(.cache_read_input_tokens // 0) | add // 0),
+           out: (map(.output_tokens // 0) | add // 0)}' "${subs[@]}"
+    fi
+  done |
+  jq -rs --argjson days "$days" '
+    def k: if . >= 1000000 then (. / 100000 | round / 10 | tostring) + "M"
+           elif . >= 1000 then (. / 1000 | round | tostring) + "k" else tostring end;
+    def lpad($n): tostring | " " * ([$n - length, 0] | max) + .;
+    def rpad($n): tostring | . + " " * ([$n - length, 0] | max);
+    def avg($f): (map(.[$f]) | add) / length;
+    "ka-tokens · last \($days) days · averages per session · subagents included in fresh/cached/out",
+    "step        sessions  1st-turn   fresh   cached     out  subagent-share",
+    (group_by(.step)[] as $g
+      | ($g | map(select(.sub | not))) as $m
+      | select($m | length > 0)
+      | ($g | map(.fresh + .cached + .out) | add) as $all
+      | ($g | map(select(.sub)) | map(.fresh + .cached + .out) | add // 0) as $sub
+      | [($g[0].step | rpad(10)), ($m | length | lpad(8)),
+         ($m | avg("first") | k | lpad(9)),
+         (($g | map(.fresh) | add) / ($m | length) | k | lpad(7)),
+         (($g | map(.cached) | add) / ($m | length) | k | lpad(8)),
+         (($g | map(.out) | add) / ($m | length) | k | lpad(7)),
+         ((if $all > 0 then $sub * 100 / $all | round else 0 end | tostring) + "%" | lpad(15))]
+      | join(" ")),
+    "1st-turn = context before any work (system prompt, hooks, skills, tools). fresh = uncached input; cached reads cost ~10% of fresh."'

@@ -74,17 +74,19 @@ Count changed lines (added + removed, excluding lockfiles, generated files and s
 
 **Sensitive** if the diff touches any of the "Sensitive areas" list in `~/kansoo/README.md`.
 
-| Size | When                                  | Reviewers                                                                                                             |
-| ---- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| S    | ≤ 100 lines, ≤ 3 files, not sensitive | review yourself, no subagents                                                                                         |
-| M    | ≤ 400 lines, not sensitive            | 2 subagents: **correctness** (logic, edge cases, tests), **design** (architecture, conventions, plan fidelity)        |
-| L    | > 400 lines, or any sensitive change  | 4 subagents: **correctness**, **security**, **design**, **data & tests** (migrations, queries, indexes, test quality) |
+| Size | When                       | Reviewers                                                                                                             |
+| ---- | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| S    | ≤ 100 lines and ≤ 3 files  | review yourself, no subagents                                                                                         |
+| M    | ≤ 400 lines                | 2 subagents: **correctness** (logic, edge cases, tests), **design** (architecture, conventions, plan fidelity)        |
+| L    | > 400 lines                | 4 subagents: **correctness**, **security**, **design**, **data & tests** (migrations, queries, indexes, test quality) |
+
+A sensitive change adds one **security** subagent to S or M (L already has one). Add **data & tests** too when it touches migrations or PII.
 
 State the chosen size in one line before starting.
 
 ## 5. Run the reviewers
 
-Give every subagent: the diff, the ticket/plan, the relevant docs, its single focus area, and this instruction:
+Spawn every subagent with `model: sonnet`: you verify each finding yourself in step 6. Give it the diff, the ticket/plan, its single focus area, and this instruction. Only the **design** subagent also gets the architecture and conventions docs; for the others, name the doc paths so they can open one if a finding needs it.
 
 > Report only real problems in your focus area. For each: `file:line`, severity (blocker, major, minor or nit, as defined below), what to change, why (one sentence), and evidence. No praise, no summaries, nothing a linter would catch. If you find nothing, return "none".
 >

@@ -16,12 +16,13 @@ The user produces the first version of every decision (scope, plan, hypothesis, 
 ## Before coding
 
 1. Read the approved plan in `.ka/plans/NNN-*.md` (given a `ka-review` report instead, follow Review fixes below). If there is no approved plan, stop and suggest `ka-plan`. Use the mode recorded in the plan; if none is recorded, ask once: "think or ship?"
-2. Read the ticket, the brief named in the plan's `**Brief:**` line (the plan refers to its decisions without restating them), `CLAUDE.md`, and the architecture and conventions docs.
+2. Read the ticket, the brief named in the plan's `**Brief:**` line (the plan refers to its decisions without restating them), and `CLAUDE.md`. The plan's Shape already made the design decisions: open an architecture or conventions doc only for a file the plan does not pin down (a new kind of file, a pattern the Shape does not name).
 3. If the work has a ticket, run `ka-status NNN building`.
 4. Find the test, typecheck and lint commands in `CLAUDE.md`. If they are missing, read `package.json` (or equivalent) and ask the user to confirm them. Run every check through `ka-run <test|typecheck|lint> -- <command>` (e.g. `ka-run test -- pnpm test`): it prints `ok (<kind>)` on success and only the useful part of the output on failure.
 
 ## Implement
 
+- **Batch tool calls.** Every turn re-sends the whole context, so the cost of a build is mostly its number of turns. Read every file you need for a step in one turn (parallel Read calls, or one `cat`/`sed` over several files), and write related files in the same turn. Do not read one file, then the next, a turn at a time.
 - **Never touch docs.** Do not create, edit or delete `README.md`, `CLAUDE.md`, anything under `docs/`, or any file in the `CLAUDE.md` docs map — not even when the plan lists it or a doc is now wrong. `ka-review` reports stale docs and applies the fixes. Note the stale doc in the report instead.
 - **Docs-only plan** (`**Docs-only:** yes`): the one exception. Edit exactly the docs its Shape lists, in order, check every claim against the code, and change no code. Verification loop and report as usual.
 - Create new files as the plan's Shape and the project's conventions dictate. Modify or delete no existing file outside the plan's `Existing code touched` list unless required for the plan to work.
