@@ -100,7 +100,7 @@ In both modes you approve before anything is written, and a plan section marked 
 
 ## Sensitive areas
 
-The single definition. `ka-review` uses it to pick review size L; `ka-grill`, `ka-plan` and `ka-debug` use it to propose think mode.
+The single definition. `ka-review` adds a security reviewer for it; `ka-grill`, `ka-plan` and `ka-debug` use it to propose think mode.
 
 - auth/permissions
 - payments
@@ -176,7 +176,7 @@ ln -sfn ~/kansoo/bin/* ~/.local/bin/
 Then add the sections from `templates/CLAUDE.md` to your project's `CLAUDE.md`, and run `ka-init` in the project root.
 
 <details>
-<summary><b>Scripts</b>: ka-init, ka-run, ka-status, ka-stats</summary>
+<summary><b>Scripts</b>: ka-init, ka-run, ka-status, ka-stats, ka-tokens</summary>
 
 | Script | Does |
 |---|---|
@@ -184,6 +184,7 @@ Then add the sections from `templates/CLAUDE.md` to your project's `CLAUDE.md`, 
 | `ka-run <test\|typecheck\|lint> -- <command...>` | Runs a check with compact output: `ok (<kind>)` on success; on failure the last 40 lines (test) or the first 20 error lines plus an error count (typecheck, lint). Exits with the command's exit code. The skills run every check through it. |
 | `ka-status [NNN <status>]` | Lists local tickets with their status and marks the ones ready to start (`todo`, every dependency `done`); with arguments, sets one ticket's status. Reads `tickets/` in the main checkout, so parallel worktrees share one view. The skills set the status: `ka-plan` `planning`/`planned`, `ka-build` `building`, `ka-review` `reviewing`/`reviewed` (back to `building` on findings), `ka-pr` `done`. |
 | `ka-stats [weeks=4]` | Weekly summary of `.ka/metrics.jsonl` in the current project, answering the three questions below. Needs `jq`. |
+| `ka-tokens [days=30]` | Average tokens per session for each `ka-` step, across all projects and worktrees, read from Claude Code's session transcripts. Shows the context loaded before any work, fresh and cached input, output, and the share spent in subagents. Needs `jq`. |
 
 </details>
 
