@@ -176,13 +176,14 @@ ln -sfn ~/kansoo/bin/* ~/.local/bin/
 Then add the sections from `templates/CLAUDE.md` to your project's `CLAUDE.md`, and run `ka-init` in the project root.
 
 <details>
-<summary><b>Scripts</b>: ka-init, ka-run, ka-status, ka-stats, ka-tokens</summary>
+<summary><b>Scripts</b>: ka-init, ka-run, ka-status, ka-tickets-stats, ka-stats, ka-tokens</summary>
 
 | Script | Does |
 |---|---|
 | `ka-init [--commit-plans]` | Adds `tickets/` and `.ka/` to `.git/info/exclude` (local, never committed), so workflow files stay out of team repos. `--commit-plans` keeps `.ka/plans/` committable, for your own repos where you want plan history. |
 | `ka-run <test\|typecheck\|lint> -- <command...>` | Runs a check with compact output: `ok (<kind>)` on success; on failure the last 40 lines (test) or the first 20 error lines plus an error count (typecheck, lint). Exits with the command's exit code. The skills run every check through it. |
 | `ka-status [NNN <status>]` | Lists local tickets with their status and marks the ones ready to start (`todo`, every dependency `done`); with arguments, sets one ticket's status. Reads `tickets/` in the main checkout, so parallel worktrees share one view. The skills set the status: `ka-plan` `planning`/`planned`, `ka-build` `building`, `ka-review` `reviewing`/`reviewed` (back to `building` on findings), `ka-pr` `done`. |
+| `ka-tickets-stats [all\|todo\|active\|done]` | Counts local tickets by group: todo (no work started), active (`planning` to `reviewed`) and done, with the done percentage. `all` (default) also lists todo and active tickets, `todo` and `active` list only their group, `done` shows only the count. Todo tickets whose dependencies are all `done` are marked `<- ready`. Reads `tickets/` in the main checkout. |
 | `ka-stats [weeks=4]` | Weekly summary of `.ka/metrics.jsonl` in the current project, answering the three questions below. Needs `jq`. |
 | `ka-tokens [days=30]` | Average tokens per session for each `ka-` step, across all projects and worktrees, read from Claude Code's session transcripts. Shows the context loaded before any work, fresh and cached input, output, and the share spent in subagents. Needs `jq`. |
 

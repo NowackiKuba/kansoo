@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Count local tickets by group (todo, active, done) and list the ones still open.
+# Tickets are read from the main checkout, so every worktree sees the same files.
+set -euo pipefail
+
+usage() { echo "usage: ka-tickets-stats [all|todo|active|done]" >&2; exit 2; }
+
+[ $# -le 1 ] || usage
+filter=${1:-all}
+case $filter in all|todo|active|done) ;; *) usage ;; esac
+
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "ka-tickets-stats: not a git repo" >&2; exit 1; }
+dir="$(dirname "$common")/tickets"
+[ -d "$dir" ] || { echo "ka-tickets-stats: no tickets in $dir" >&2; exit 1; }
+
+# A ticket without a Status line is todo.
+status_of() { sed -n 's/^\*\*Status:\*\* *//p' "$1" | head -n1 | grep . || echo todo; }
+group_of() { case $1 in todo) echo todo ;; done) echo done ;; *) echo active ;; esac; }
+
+total=0 n_todo=0 n_active=0 n_done=0
+todo_lines=() active_lines=()
+
+for f in "$dir"/[0-9]*-*.md; do
+  [ -e "$f" ] || continue
+  n=$(basename "$f" | cut -d- -f1)
+  status=$(status_of "$f")
+  title=$(head -n1 "$f" | sed 's/^# *[0-9]*: *//')
+  total=$((total + 1))
+  case $(group_of "$status") in
+    todo)
+      n_todo=$((n_todo + 1))
+      deps=$(sed -n 's/^\*\*Depends on:\*\* *//p' "$f" | head -n1)
+      ready="  <- ready"
+      for d in $(echo "$deps" | tr ',' ' '); do
+        [ "$d" = none ] && continue
+        dep=("$dir/$d"-*.md)
+        if [ ! -e "${dep[0]}" ] || [ "$(status_of "${dep[0]}")" != done ]; then ready=""; fi
+      done
+      todo_lines+=("$(printf '%s  %s  (deps: %s)%s' "$n" "$title" "${deps:-none}" "$ready")")
+      ;;
+    active)
+      n_active=$((n_active + 1))
+      active_lines+=("$(printf '%s  %-9s  %s' "$n" "$status" "$title")")
+      ;;
+    done) n_done=$((n_done + 1)) ;;
+  esac
+done
+
+pct=0
+[ "$total" -gt 0 ] && pct=$((n_done * 100 / total))
+
+print_list() { # title, lines...
+  local title=$1; shift
+  echo
+  echo "$title:"
+  if [ $# -eq 0 ]; then echo "  (none)"; else printf '%s\n' "$@"; fi
+}
+
+case $filter in
+  all)
+    echo "tickets: $total  ·  todo $n_todo  ·  active $n_active  ·  done $n_done  ($pct%)"
+    print_list todo ${todo_lines[@]+"${todo_lines[@]}"}
+    print_list active ${active_lines[@]+"${active_lines[@]}"}
+    ;;
+  todo)
+    echo "todo: $n_todo of $total"
+    print_list todo ${todo_lines[@]+"${todo_lines[@]}"}
+    ;;
+  active)
+    echo "active: $n_active of $total"
+    print_list active ${active_lines[@]+"${active_lines[@]}"}
+    ;;
+  done)
+    echo "done: $n_done of $total  ($pct%)"
+    ;;
+esac
