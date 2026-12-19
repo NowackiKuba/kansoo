@@ -66,7 +66,7 @@ flowchart LR
 | `ka-review` | Reviews the diff against the ticket, plan and conventions, plus docs findings for docs the change made stale |
 | `ka-docs` | Optional: RFC or ADR from the brief, postmortem after a bug, runbook, glossary |
 | `ka-commit` | Small, logical conventional commits, then push |
-| `ka-pr` | Opens the PR with a description from the project's PR template, accepts the ADRs it implements |
+| `ka-pr` | Checks the branch is up to date with base and conflict-free, runs only the tests affected by the change, opens the PR with a description from the project's PR template, accepts the ADRs it implements |
 | `ka-notes` | Short "what I did" note in your Obsidian vault, one folder per project |
 
 Every skill runs only when you invoke it (`/ka-*`); none triggers on its own.
