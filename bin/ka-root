@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Print the main checkout's path. tickets/ and .ka/ are excluded from git, so they live only there;
+# from a worktree (or a subdirectory) read and write them under $(ka-root)/.
+set -euo pipefail
+
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "ka-root: not a git repo" >&2; exit 1; }
+dirname "$common"

@@ -11,6 +11,10 @@ Turn decisions that already exist into a committed doc other people can read. Th
 
 Usage: `ka-docs <rfc|adr|postmortem|runbook|glossary> [slug]`. If the type is missing, ask which one.
 
+## Workflow files
+
+`tickets/` and `.ka/` are excluded from git, so they exist only in the main checkout. Run `ka-root` once and read and write every `tickets/...` and `.ka/...` path in this skill under the directory it prints, never relative to the current directory. In a worktree they are missing, or are links that `wt new` made to the main checkout.
+
 ## Core principle
 
 No modes. The user already made the decisions in `ka-grill` (or `ka-debug`); this skill drafts the doc from that record and never asks the user to re-decide or re-write it. If a decision the doc needs is missing from the brief, stop and send the user back to `ka-grill` instead of deciding it here or asking for it ad hoc.

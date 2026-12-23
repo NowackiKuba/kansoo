@@ -3,12 +3,16 @@ name: ka-notes
 description: Write a short, human-readable "what I did" note about the finished task into the user's Obsidian vault, in a folder per project. Use whenever the user says "ka-notes", "what I did", "write it up in Obsidian", "log this task", or after ka-pr when the task is done. Last step of Kansoo.
 model: sonnet
 disable-model-invocation: true
-allowed-tools: Bash(git *), Bash(gh pr view *), Read, Write, Edit
+allowed-tools: Bash(git *), Bash(gh pr view *), Bash(ka-root), Read, Write, Edit
 ---
 
 # ka-notes
 
 A note your future self can read in a minute: what the task was, what changed, and what was learned along the way.
+
+## Workflow files
+
+`tickets/` and `.ka/` are excluded from git, so they exist only in the main checkout. Run `ka-root` once and read and write every `tickets/...` and `.ka/...` path in this skill under the directory it prints, never relative to the current directory. In a worktree they are missing, or are links that `wt new` made to the main checkout.
 
 ## Steps
 

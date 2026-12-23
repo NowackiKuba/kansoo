@@ -5,8 +5,10 @@ set -euo pipefail
 weeks=${1:-4}
 [[ $weeks =~ ^[1-9][0-9]*$ ]] || { echo "usage: ka-stats [weeks=4]" >&2; exit 2; }
 command -v jq >/dev/null || { echo "ka-stats: needs jq" >&2; exit 1; }
-file=.ka/metrics.jsonl
-[ -f "$file" ] || { echo "ka-stats: no $file in $(pwd)" >&2; exit 1; }
+# Metrics live in the main checkout, so every worktree reads the same file.
+root=$(ka-root 2>/dev/null || pwd)
+file=$root/.ka/metrics.jsonl
+[ -f "$file" ] || { echo "ka-stats: no $file" >&2; exit 1; }
 
 jq -rn --argjson weeks "$weeks" '
   def week: .[0:10] | strptime("%Y-%m-%d") | mktime | strftime("%G-W%V");

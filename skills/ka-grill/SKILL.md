@@ -9,6 +9,10 @@ disable-model-invocation: true
 
 Turn a rough idea into a clear, agreed scope before any ticket or code exists. Questions are cheap now and expensive after implementation.
 
+## Workflow files
+
+`tickets/` and `.ka/` are excluded from git, so they exist only in the main checkout. Run `ka-root` once and read and write every `tickets/...` and `.ka/...` path in this skill under the directory it prints, never relative to the current directory. In a worktree they are missing, or are links that `wt new` made to the main checkout.
+
 ## Core principle (think mode)
 
 The user produces the first version of every decision (scope, plan, hypothesis, review findings). You critique it, ask questions and execute. Never present your own full solution first. Reveal your own version only after the user's version exists, or when the user explicitly asks for it.
@@ -117,7 +121,7 @@ Next step: `ka-split`. Optionally first `ka-docs rfc` to share the brief, or `ka
 
 ## Metrics
 
-`.ka/metrics.jsonl` stays local and is never committed. Before appending, run `git check-ignore -q .ka/metrics.jsonl`. If it exits non-zero, tell the user to run `ka-init` in the project root, then append anyway.
+`.ka/metrics.jsonl` stays local and is never committed. Before appending, run `git -C "$(ka-root)" check-ignore -q .ka/metrics.jsonl`. If it exits non-zero, tell the user to run `ka-init` in the project root, then append anyway.
 
 Append one line to `.ka/metrics.jsonl`:
 `{"step":"grill","slug":"<slug>","date":"<ISO date>","mode":"think|ship"}`

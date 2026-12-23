@@ -11,6 +11,10 @@ Turn an agreed scope into tickets that can each be planned, built and reviewed o
 
 You always propose the split yourself, in both modes. The user only confirms it.
 
+## Workflow files
+
+`tickets/` and `.ka/` are excluded from git, so they exist only in the main checkout. Run `ka-root` once and read and write every `tickets/...` and `.ka/...` path in this skill under the directory it prints, never relative to the current directory. In a worktree they are missing, or are links that `wt new` made to the main checkout.
+
 ## Input
 
 The brief in `.ka/briefs/<slug>.md`. If there is none, ask the user to run `ka-grill` first or to paste the agreed scope. Do not invent scope.
