@@ -9,8 +9,8 @@ usage() { echo "usage: ka-tickets-stats [all|todo|active|done]" >&2; exit 2; }
 filter=${1:-all}
 case $filter in all|todo|active|done) ;; *) usage ;; esac
 
-common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "ka-tickets-stats: not a git repo" >&2; exit 1; }
-dir="$(dirname "$common")/tickets"
+root=$(ka-root 2>/dev/null) || { echo "ka-tickets-stats: not a git repo" >&2; exit 1; }
+dir="$root/tickets"
 [ -d "$dir" ] || { echo "ka-tickets-stats: no tickets in $dir" >&2; exit 1; }
 
 # A ticket without a Status line is todo.

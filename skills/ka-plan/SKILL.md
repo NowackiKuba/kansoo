@@ -11,6 +11,10 @@ A plan is the contract `ka-build` implements and `ka-review` checks against. Fix
 
 The plan covers only **how** to build the ticket. The **what** and **why** (goal, scope, decisions, edge cases, risks) were settled in the brief and are fixed input. Refer to them; never restate them or ask the user to write them again.
 
+## Workflow files
+
+`tickets/` and `.ka/` are excluded from git, so they exist only in the main checkout. Run `ka-root` once and read and write every `tickets/...` and `.ka/...` path in this skill under the directory it prints, never relative to the current directory. In a worktree they are missing, or are links that `wt new` made to the main checkout.
+
 ## Input
 
 - The ticket in `tickets/NNN-*.md`, or the task the user described.

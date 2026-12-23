@@ -157,6 +157,8 @@ docs/runbooks/            # runbooks (ka-docs runbook)
 docs/GLOSSARY.md          # domain terms (ka-docs glossary)
 ```
 
+`tickets/` and `.ka/` are excluded from git, so they live only in the main checkout. Every skill and script resolves them there with `ka-root`, so a session in a worktree finds the same brief, ticket and plan.
+
 </details>
 
 ## Install
@@ -176,15 +178,16 @@ ln -sfn ~/kansoo/bin/* ~/.local/bin/
 Then add the sections from `templates/CLAUDE.md` to your project's `CLAUDE.md`, and run `ka-init` in the project root.
 
 <details>
-<summary><b>Scripts</b>: ka-init, ka-run, ka-status, ka-tickets-stats, ka-stats, ka-tokens</summary>
+<summary><b>Scripts</b>: ka-init, ka-root, ka-run, ka-status, ka-tickets-stats, ka-stats, ka-tokens</summary>
 
 | Script | Does |
 |---|---|
 | `ka-init [--commit-plans]` | Adds `tickets/` and `.ka/` to `.git/info/exclude` (local, never committed), so workflow files stay out of team repos. `--commit-plans` keeps `.ka/plans/` committable, for your own repos where you want plan history. |
+| `ka-root` | Prints the main checkout's path. `tickets/` and `.ka/` are excluded from git, so they exist only there; the skills read and write them under `$(ka-root)/`, so they work from any worktree or subdirectory. |
 | `ka-run <test\|typecheck\|lint> -- <command...>` | Runs a check with compact output: `ok (<kind>)` on success; on failure the last 40 lines (test) or the first 20 error lines plus an error count (typecheck, lint). Exits with the command's exit code. The skills run every check through it. |
 | `ka-status [NNN <status>]` | Lists local tickets with their status and marks the ones ready to start (`todo`, every dependency `done`); with arguments, sets one ticket's status. Reads `tickets/` in the main checkout, so parallel worktrees share one view. The skills set the status: `ka-plan` `planning`/`planned`, `ka-build` `building`, `ka-review` `reviewing`/`reviewed` (back to `building` on findings), `ka-pr` `done`. |
 | `ka-tickets-stats [all\|todo\|active\|done]` | Counts local tickets by group: todo (no work started), active (`planning` to `reviewed`) and done, with the done percentage. `all` (default) also lists todo and active tickets, `todo` and `active` list only their group, `done` shows only the count. Todo tickets whose dependencies are all `done` are marked `<- ready`. Reads `tickets/` in the main checkout. |
-| `ka-stats [weeks=4]` | Weekly summary of `.ka/metrics.jsonl` in the current project, answering the three questions below. Needs `jq`. |
+| `ka-stats [weeks=4]` | Weekly summary of `.ka/metrics.jsonl` in the main checkout of the current project, answering the three questions below. Needs `jq`. |
 | `ka-tokens [days=30]` | Average tokens per session for each `ka-` step, across all projects and worktrees, read from Claude Code's session transcripts. Shows the context loaded before any work, fresh and cached input, output, and the share spent in subagents. Needs `jq`. |
 
 </details>
