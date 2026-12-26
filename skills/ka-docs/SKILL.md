@@ -1,7 +1,7 @@
 ---
 name: ka-docs
 description: Write a project doc from what the workflow already decided — an RFC or ADR from a brief, a postmortem after a bug fix, a runbook, or glossary entries. Use whenever the user says "ka-docs", "write an RFC", "write an ADR", "record this decision", "write a postmortem", "write a runbook", "add to the glossary". Optional step right after ka-grill (rfc, adr) or after ka-debug (postmortem) in Kansoo.
-model: opus
+model: claude-opus-5-6
 disable-model-invocation: true
 ---
 

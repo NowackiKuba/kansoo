@@ -1,7 +1,7 @@
 ---
 name: ka-design
 description: Grill and define the visual design system an app will be built on (design direction, color palette, typography, type scale, spacing, radius, elevation, motion, iconography, logo style) and write it to docs/DESIGN.md plus design tokens. Run once per project before the first feature, or when the visual identity changes. Part of Kansoo.
-model: opus
+model: claude-opus-5-6
 disable-model-invocation: true
 ---
 

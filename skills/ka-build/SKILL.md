@@ -1,7 +1,7 @@
 ---
 name: ka-build
 description: Implement an approved plan from .ka/plans/, or the code findings of a ka-review report from .ka/reviews/, following the project's architecture and conventions, and loop on tests, typecheck and lint until they pass. Use whenever the user approves a plan, says "go", "build it", "implement it", "approved, do it", asks to implement a ticket that has an approved plan, or to fix review findings. Runs after ka-plan in Kansoo.
-model: sonnet
+model: claude-sonnet-5-6
 disable-model-invocation: true
 ---
 

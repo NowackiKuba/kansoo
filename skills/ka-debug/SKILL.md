@@ -1,7 +1,7 @@
 ---
 name: ka-debug
 description: Fix a bug by reproducing it with a failing test first, then finding the root cause and fixing it. Use whenever the user reports a bug, error, crash, regression, failing behaviour or Sentry issue, or says "this is broken", "we have a bug", "fix this", "it keeps failing". Bug flow of Kansoo; replaces grill/split/plan/build for bugs.
-model: opus
+model: claude-opus-5-6
 disable-model-invocation: true
 ---
 

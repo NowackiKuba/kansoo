@@ -1,7 +1,7 @@
 ---
 name: ka-notes
 description: Write a short, human-readable "what I did" note about the finished task into the user's Obsidian vault, in a folder per project. Use whenever the user says "ka-notes", "what I did", "write it up in Obsidian", "log this task", or after ka-pr when the task is done. Last step of Kansoo.
-model: sonnet
+model: claude-sonnet-5-6
 disable-model-invocation: true
 allowed-tools: Bash(git *), Bash(gh pr view *), Bash(ka-root), Read, Write, Edit
 ---

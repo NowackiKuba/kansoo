@@ -71,7 +71,7 @@ flowchart LR
 
 Every skill runs only when you invoke it (`/ka-*`); none triggers on its own.
 
-`ka-grill`, `ka-plan`, `ka-debug`, `ka-review` and `ka-docs` run on opus; `ka-build` runs on sonnet. If build `attempts` or `stopped` results rise noticeably, switch ka-build back to opus.
+`ka-grill`, `ka-plan`, `ka-debug`, `ka-review` and `ka-docs` run on Opus 5.6 (`claude-opus-5-6`); `ka-build` runs on Sonnet 5.6 (`claude-sonnet-5-6`). If build `attempts` or `stopped` results rise noticeably, switch ka-build back to Opus 5.6.
 
 ## Core principle
 
