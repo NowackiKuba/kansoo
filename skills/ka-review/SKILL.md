@@ -1,7 +1,7 @@
 ---
 name: ka-review
 description: Review a diff (current changes by default, or a given branch, commit or range) against its ticket, plan, architecture and conventions, and checks which docs it made stale, scaling the review to the size and risk of the change by spawning reviewer subagents. Use whenever the user asks for a code review, "review this", "check the diff", "review branch X", "review commit abc123", or after ka-build or ka-debug finishes. Best run in a fresh session. Part of Kansoo.
-model: opus
+model: claude-opus-5-6
 disable-model-invocation: true
 ---
 

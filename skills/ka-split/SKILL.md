@@ -1,7 +1,7 @@
 ---
 name: ka-split
 description: Split a feature brief into small local tickets in tickets/. Use whenever the user wants to break a feature, brief or scope into tickets or tasks, or says "split this into tickets", "break it down", "make tasks from this". Runs after ka-grill in Kansoo.
-model: sonnet
+model: claude-sonnet-5-6
 disable-model-invocation: true
 ---
 
